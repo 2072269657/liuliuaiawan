@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>❤六六会永远爱着小仙❤</title>
+  <style>
+    /* 全局基础样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "微软雅黑", sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      background-color: #fff;
+      overflow: hidden;
+    }
+
+    /* 1. 启动页样式 */
+    .start-page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 3;
+      background-color: #fff;
+    }
+    .start-page .gift-icon {
+      width: 80px;
+      height: 80px;
+      margin-bottom: 20px;
+    }
+    .start-page h1 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .start-page p {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .start-btn {
+      width: 200px;
+      height: 50px;
+      background: linear-gradient(90deg, #b8f0e2, #f8dfee);
+      border: none;
+      border-radius: 25px;
+      font-size: 18px;
+      color: #333;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .start-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* 2. 滑动解锁页样式（核心：滑块添加滑动动画） */
+    .unlock-page {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 2;
+      background-color: #fff;
+    }
+    .unlock-page .christmas-tree-icon {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 20px;
+    }
+    .unlock-page h2 {
+      font-size: 24px;
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    /* 可编辑文字：移除contenteditable，仅你可在代码里修改此处文字，他人打开网页无法编辑 */
+    .unlock-page .edit-text {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 30px;
+      border-bottom: 1px dashed #ccc;
+      padding: 2px 5px;
+      text-align: center;
+    }
+    /* 滑动解锁轨道 */
+    .unlock-track {
+      width: 280px;
+      height: 50px;
+      background-color: #f5f5f5;
+      border-radius: 25px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }
+    /* 滑动解锁滑块（核心：添加transition实现平滑滑动动画） */
+    .unlock-slider {
+      width: 50px;
+      height: 50px;
+      background-color: #4cd964;
+      border-radius: 25px;
+      position: absolute;
+      top: 0;
+      left: 0;
+      cursor: grab;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.2s ease; /* 滑块滑动平滑动画，核心属性 */
+    }
+    .unlock-slider:active {
+      cursor: grabbing;
+      background-color: #34c759;
+    }
+    .unlock-tip {
+      font-size: 12px;
+      color: #999;
+      margin-top: 15px;
+      text-align: center;
+    }
+
+	/* 弹窗页样式（已修改为轻柔浅米色背景） */
+	.popup-page {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	top: 0;
+	left: 0;
+	display: none;
+	background-color: #f9f7f5; /* 轻柔背景色，可替换为上面推荐的其他颜色 */
+	z-index: 1;
+	}
+
+	/* 其他样式不变，保留原有功能 */
+	.popup-page .header {
+	position: fixed;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 50px;
+	background-color: #fff; /* header可保留白色，和轻柔背景形成层次，也可同步修改 */
+	display: flex;
+	align-items: center;
+	justify-content: center; /* 已居中标题，无需额外修改 */
+	padding: 0 20px;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+	z-index: 100;
+	}
+    .header .title {
+      font-size: 16px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .header .title i {
+      color: #e84393;
+    }
+    .header .icons {
+      display: flex;
+      gap: 15px;
+      font-size: 16px;
+      color: #666;
+    }
+
+    /* 弹窗基础样式（保留核心布局，移除统一z-index，改为动态分配） */
+    .popup {
+      position: absolute;
+      border-radius: 12px;
+      padding: 15px;
+      max-width: 220px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      /* 移除统一z-index: 10; 改为动态设置 */
+      text-align: center; /* 文字居中 */
+      /* 统一设置花朵背景的公共属性：不重复、自适应尺寸 */
+      background-repeat: no-repeat;
+      background-size: 30px 30px;
+      background-position: bottom right; /* 花朵放在右下角，不遮挡文字 */
+    }
+
+    /* 定义6种不同样式的弹窗（渐变背景 + 透明花朵，多背景层实现） */
+    .popup.style1 {
+      background: linear-gradient(135deg, #f8dfee 0%, #d0e8ff 100%),
+                  url("https://img.icons8.com/fluency/96/000000/flower.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(232, 67, 147, 0.15);
+      border-radius: 16px;
+    }
+    .popup.style2 {
+      background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 100%),
+                  url("https://img.icons8.com/fluency/96/000000/blossom.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(66, 133, 244, 0.15);
+      border-radius: 12px;
+    }
+    .popup.style3 {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%),
+                  url("https://img.icons8.com/fluency/96/000000/rose.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(15, 157, 88, 0.15);
+      border-radius: 14px;
+    }
+    .popup.style4 {
+      background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%),
+                  url("https://img.icons8.com/fluency/96/000000/tulip.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(251, 140, 0, 0.15);
+      border-radius: 10px;
+    }
+    .popup.style5 {
+      background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%),
+                  url("https://img.icons8.com/fluency/96/000000/lily.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(156, 39, 176, 0.15);
+      border-radius: 18px;
+    }
+    .popup.style6 {
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%),
+                  url("https://img.icons8.com/fluency/96/000000/orchid.png") no-repeat;
+      background-size: 100% 100%, 30px 30px;
+      background-position: center, bottom right;
+      box-shadow: 0 4px 12px rgba(233, 30, 99, 0.15);
+      border-radius: 13px;
+    }
+
+    /* 弹窗作者和内容基础样式（移除纯黑固定颜色，保留布局） */
+    .popup .popup-author {
+      font-size: 12px;
+      margin-bottom: 5px;
+      text-align: center;
+      /* 文字加深一点，确保在花朵背景上清晰可见 */
+      color: inherit;
+      font-weight: 500;
+    }
+    .popup .popup-content {
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+      /* 文字加深一点，确保在花朵背景上清晰可见 */
+      color: inherit;
+    }
+
+    /* 新增：6组柔和文字样式（无纯黑、不鲜艳，随机差异） */
+    .text-style1 .popup-author { color: #555555; }
+    .text-style1 .popup-content { color: #333333; font-weight: 400; }
+
+    .text-style2 .popup-author { color: #666688; }
+    .text-style2 .popup-content { color: #2c3e50; font-weight: 500; }
+
+    .text-style3 .popup-author { color: #776655; }
+    .text-style3 .popup-content { color: #5b4636; line-height: 1.6; font-weight: 400; }
+
+    .text-style4 .popup-author { color: #887799; }
+    .text-style4 .popup-content { color: #6b5b95; font-weight: 400; }
+
+    .text-style5 .popup-author { color: #557766; }
+    .text-style5 .popup-content { color: #2e5949; font-weight: 500; line-height: 1.5; }
+
+    .text-style6 .popup-author { color: #665544; font-size: 11px; }
+    .text-style6 .popup-content { color: #4a3f35; font-size: 13px; font-weight: 400; }
+
+    /* 弹窗弹出方向类 */
+    .popup.from-top { transform: translateY(-40px); }
+    .popup.from-bottom { transform: translateY(40px); }
+    .popup.from-left { transform: translateX(-40px); }
+    .popup.from-right { transform: translateX(40px); }
+    .popup.from-top-left { transform: translate(-30px, -30px) scale(0.9); }
+    .popup.from-bottom-right { transform: translate(30px, 30px) scale(0.9); }
+    .popup.show {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+
+    /* ========== 核心新增：弹窗特效样式（4种柔和特效，循环播放） ========== */
+    /* 特效1：上下浮动（柔和上下移动） */
+    @keyframes float-up-down {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(0, -8px) scale(1.02); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    .popup-effect-float {
+      animation: float-up-down 3s ease-in-out infinite;
+    }
+
+    /* 特效2：轻微闪烁（opacity渐变，不刺眼） */
+    @keyframes gentle-flicker {
+      0% { opacity: 1; }
+      50% { opacity: 0.85; }
+      100% { opacity: 1; }
+    }
+    .popup-effect-flicker {
+      animation: gentle-flicker 2s ease-in-out infinite;
+    }
+
+    /* 特效3：轻微缩放（小幅度放大缩小） */
+    @keyframes slight-scale {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(0, 0) scale(1.05); }
+      100% { transform: translate(0, 0) scale(1); }
+    }
+    .popup-effect-scale {
+      animation: slight-scale 4s ease-in-out infinite;
+    }
+
+    /* 特效4：左右微摆（轻微左右晃动，更灵动） */
+    @keyframes slight-swing {
+      0% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(3px) rotate(1deg); }
+      75% { transform: translateX(-3px) rotate(-1deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+    .popup-effect-swing {
+      animation: slight-swing 3s ease-in-out infinite;
+    }
+
+    /* 底部提示文字 */
+    .popup-tip {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+      color: #999;
+      z-index: 100;
+    }
+
+    /* ========== 大弹窗样式（移除固定上下定位，保留特效兼容） ========== */
+    .big-popup-container {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      z-index: 20; /* 高于普通弹窗，避免被遮挡 */
+      display: none; /* 默认隐藏 */
+      pointer-events: none; /* 不遮挡普通弹窗点击事件 */
+    }
+    .big-popup {
+      position: absolute;
+      width: 320px; /* 比普通弹窗大 */
+      padding: 25px;
+      border-radius: 16px;
+      opacity: 0;
+      transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      background-repeat: no-repeat;
+      background-size: 40px 40px;
+      background-position: bottom right;
+      pointer-events: auto; /* 恢复点击事件，支持关闭 */
+      box-sizing: border-box;
+    }
+    /* 大弹窗显示动画 */
+    .big-popup.big-show {
+      opacity: 1;
+      transform: translate(0, 0) scale(1); /* 移除原有偏移，保持纯淡入 */
+    }
+    /* 大弹窗文字样式（更大更醒目） */
+    .big-popup .big-content {
+      font-size: 18px;
+      color: #333;
+      line-height: 1.8;
+      font-weight: 500;
+    }
+    /* 大弹窗沿用原有渐变+花朵风格 */
+    .big-popup.big-style1 {
+      background: linear-gradient(135deg, #f8dfee 0%, #d0e8ff 100%),
+                  url("https://img.icons8.com/fluency/96/000000/flower.png") no-repeat;
+      background-size: 100% 100%, 40px 40px;
+      background-position: center, bottom right;
+    }
+    .big-popup.big-style2 {
+      background: linear-gradient(135deg, #e6f7ff 0%, #b3e0ff 100%),
+                  url("https://img.icons8.com/fluency/96/000000/blossom.png") no-repeat;
+      background-size: 100% 100%, 40px 40px;
+      background-position: center, bottom right;
+    }
+    .big-popup.big-style3 {
+      background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%),
+                  url("https://img.icons8.com/fluency/96/000000/rose.png") no-repeat;
+      background-size: 100% 100%, 40px 40px;
+      background-position: center, bottom right;
+    }
+    .big-popup.big-style4 {
+      background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%),
+                  url("https://img.icons8.com/fluency/96/000000/lily.png") no-repeat;
+      background-size: 100% 100%, 40px 40px;
+      background-position: center, bottom right;
+    }
+  </style>
+  <!-- 图标库 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<!-- 背景音乐 -->
+<audio id="bgMusic" loop>
+	<source src="bg-music.mp3" type="audio/mpeg"> <!-- 替换为你的MP3文件名 -->
+	您的浏览器不支持音频播放
+  </audio>
+  
+  <!-- 保留你原有点击播放的逻辑，确保音频能正常播放 -->
+
+
+  <!-- 1. 启动页 -->
+  <div class="start-page" id="startPage">
+    <img src="https://img.icons8.com/fluency/96/000000/gift.png" class="gift-icon" alt="礼物图标">
+    <h1>Hi，阿绾！</h1>
+    <p>六六为你准备了一些回忆</p>
+    <button class="start-btn" id="startBtn">开始查看 ✨</button>
+  </div>
+
+  <!-- 2. 滑动解锁页（可编辑文字：你直接在代码里修改此处文字，他人打开网页无法编辑） -->
+  <div class="unlock-page" id="unlockPage">
+    <img src="https://img.icons8.com/fluency/96/e84393/christmas-tree.png" class="christmas-tree-icon" alt="圣诞树图标">
+    <h2>请滑动解锁</h2>
+    <!-- 你可直接修改下面的文字内容，保存后他人打开网页无法编辑 -->
+    <div class="edit-text">向右滑动滑块完成解锁</div>
+    <div class="unlock-track" id="unlockTrack">
+      <div class="unlock-slider" id="unlockSlider">
+        <i class="fas fa-angle-right"></i>
+      </div>
+    </div>
+    <p class="unlock-tip">提示：按住滑块向右滑动，完成解锁</p>
+  </div>
+
+  <!-- 3. 弹窗展示页 -->
+  <div class="popup-page" id="popupPage">
+    <div class="header">
+      <div class="title">
+        <i class="fas fa-heart"></i> 胡不为对阿绾的承诺<i class="fas fa-heart"></i> 
+      </div>
+    </div>
+
+    <!-- 弹窗容器 -->
+    <div class="popup-container" id="popupContainer">
+      <!-- 弹窗列表（无需手动添加样式类，JS自动随机分配+动态z-index） -->
+      <div class="popup from-top" style="top: 15%; left: 20%;" data-delay="0.9s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">如果生活不如你意，那我来如你意</div>
+      </div>
+      <div class="popup from-right" style="top: 25%; left: 60%;" data-delay="1.0s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我只相信我眼中的你，而不是别人口中的你</div>
+      </div>
+      <div class="popup from-bottom" style="top: 35%; left: 30%;" data-delay="1.1s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">如果好运不在你身边，我会在你身边</div>
+      </div>
+	  <div class="popup from-bottom-right" style="top: 65%; left: 25%;" data-delay="1.2s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">请不要质疑我对你的感情，是你的我不会分给任何人</div>
+      </div>
+      <div class="popup from-left" style="top: 45%; left: 50%;" data-delay="3.0s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">别人再好都与我无关，你再不好我也喜欢</div>
+      </div>
+	  <div class="popup from-bottom-right" style="top: 65%; left: 25%;" data-delay="2.7s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我总是会毫不犹豫的奔向你，无论这次还是下次，下下次</div>
+      </div>
+      <div class="popup from-top-left" style="top: 55%; left: 70%;" data-delay="2.1s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">小郎中，我还欠你一场千年大婚</div>
+      </div>
+      <div class="popup from-bottom-right" style="top: 65%; left: 25%;" data-delay="5.1s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">你只管做你想做的，我来为你兜底</div>
+      </div>
+      <div class="popup from-top" style="top: 20%; left: 40%;" data-delay="1.8s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">你在意的事，就是我的事</div>
+      </div>
+      <div class="popup from-right" style="top: 40%; left: 20%;" data-delay="1.5s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">若你腻了请告诉我，我会换种方式喜欢你</div>
+      </div>
+      <div class="popup from-bottom" style="top: 50%; left: 60%;" data-delay="3.3s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我不愿就此放手</div>
+      </div>
+      <div class="popup from-left" style="top: 70%; left: 40%;" data-delay="3.6s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">想听你那句六六真可爱了</div>
+      </div>
+      <div class="popup from-top-left" style="top: 30%; left: 75%;" data-delay="3.9s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">你说的每句话，我都会记在心里</div>
+      </div>
+	  <div class="popup from-right" style="top: 25%; left: 60%;" data-delay="4.2s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">阿绾，小仙，小郎中</div>
+      </div>
+      <div class="popup from-bottom-right" style="top: 60%; left: 50%;" data-delay="4.5s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我会毫不犹豫的奔向你，每一次都是</div>
+      </div>
+	  <div class="popup from-top" style="top: 20%; left: 40%;" data-delay="4.8s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">累了就往后倒，我会在你的四面八方</div>
+      </div>
+      <div class="popup from-right" style="top: 40%; left: 20%;" data-delay="2.4s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">无论东南西北，你在哪边，我便走向哪边</div>
+      </div>
+      <div class="popup from-bottom" style="top: 50%; left: 60%;" data-delay="5.4s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">小郎中，你当真是要了我命了</div>
+      </div>
+      <div class="popup from-top" style="top: 75%; left: 35%;" data-delay="5.7s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我不太温柔，但对于你，我尽我所能</div>
+      </div>
+	  <div class="popup from-right" style="top: 25%; left: 60%;" data-delay="6.0s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">你不必改变自己，让我来慢慢适应你</div>
+      </div>
+      <div class="popup from-right" style="top: 18%; left: 55%;" data-delay="6.3s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">慢些，我们再慢些，好嘛</div>
+      </div>
+      <div class="popup from-bottom" style="top: 38%; left: 25%;" data-delay="6.6s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">只要你回头，我就在你身后</div>
+      </div>
+	  <div class="popup from-right" style="top: 25%; left: 60%;" data-delay="6.9s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">只要有你在，我会更有底气，在我这你永远都有底气</div>
+      </div>
+      <div class="popup from-bottom" style="top: 35%; left: 30%;" data-delay="7.2s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">小郎中，年岁几何</div>
+      </div>
+      <div class="popup from-left" style="top: 45%; left: 50%;" data-delay="7.5s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">谁都不能让你受委屈，我也不行</div>
+      </div>
+      <div class="popup from-top-left" style="top: 55%; left: 70%;" data-delay="7.8s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我永远都需要你，我也希望自己永远都被你需要</div>
+      </div>
+      <div class="popup from-bottom-right" style="top: 65%; left: 25%;" data-delay="8.1s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我会一直喜欢你，你可以反复向我确认</div>
+      </div>
+      <div class="popup from-top" style="top: 20%; left: 40%;" data-delay="8.4s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我想许你一场风花雪月</div>
+      </div>
+      <div class="popup from-right" style="top: 40%; left: 20%;" data-delay="8.7s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我怕你把所有苦难都埋藏心底</div>
+      </div>
+      <div class="popup from-bottom" style="top: 50%; left: 60%;" data-delay="9.0s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我不愿就此放手</div>
+      </div>
+      <div class="popup from-left" style="top: 70%; left: 40%;" data-delay="9.3s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">想听你那句六六真可爱了</div>
+      </div>
+      <div class="popup from-top-left" style="top: 30%; left: 75%;" data-delay="9.6s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">无论何时，我都会认出你的</div>
+      </div>
+      <div class="popup from-bottom-right" style="top: 60%; left: 50%;" data-delay="9.9s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我会毫不犹豫的奔向你</div>
+      </div>
+      <div class="popup from-top" style="top: 75%; left: 35%;" data-delay="10.2s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">你是我的软肋</div>
+      </div>
+      <div class="popup from-right" style="top: 18%; left: 55%;" data-delay="10.5s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">我不会让任何人伤害你，无论他们是谁</div>
+      </div>
+      <div class="popup from-bottom" style="top: 38%; left: 25%;" data-delay="10.8s">
+        <div class="popup-author">阿绾</div>
+        <div class="popup-content">不开心一定要告诉我，我都会来哄你</div>
+      </div>
+    </div>
+
+    <!-- 4个大弹窗容器（保留你的文字内容，移除固定定位） -->
+    <div class="big-popup-container" id="bigPopupContainer">
+      <div class="big-popup big-style1" id="bigPopup1">
+        <div class="big-content">风，每当风起时，我都会偷偷回忆一下我们的过往。<br>
+			十二岁时，风经过你药箱上挂着的铜铃的声响，是我听过的最动听的风声</div>
+      </div>
+      <div class="big-popup big-style2" id="bigPopup2">
+        <div class="big-content">花，我走遍了三界，走遍了十七世的凡间轮回，也没找到我想要的那朵花。<br>
+			现在我才知道，那朵独一无二，世界上最美的花就是阿绾，最美的花一直就在身边。</div>
+      </div>
+      <div class="big-popup big-style3" id="bigPopup3">
+        <div class="big-content">雪，这些承诺，经历千次万次都不会变，不管我变成什么，这些承诺就是我送你的————永恒的雪。</div>
+      </div>
+      <div class="big-popup big-style4" id="bigPopup4">
+        <div class="big-content">月，在我经历的某一世轮回，我听过一个传说：人死后，他的灵魂会坠入月亮，会在夜晚默默照耀着他们最爱的人
+		。娘子，想我的时候就看看月亮吧。
+		</div>
+      </div>
+    </div>
+
+    <div class="popup-tip">六六的温馨提醒 💖<br>点击任意弹窗可关闭；按 Esc 一键全部关闭</div>
+  </div>
+
+  <script>
+    // 页面元素获取
+    const startPage = document.getElementById('startPage');
+    const startBtn = document.getElementById('startBtn');
+    const unlockPage = document.getElementById('unlockPage');
+    const unlockTrack = document.getElementById('unlockTrack');
+    const unlockSlider = document.getElementById('unlockSlider');
+    const popupPage = document.getElementById('popupPage');
+    const bgMusic = document.getElementById('bgMusic');
+    const popups = document.querySelectorAll('.popup');
+    // 新增：获取大弹窗元素
+    const bigPopupContainer = document.getElementById('bigPopupContainer');
+    const bigPopup1 = document.getElementById('bigPopup1');
+    const bigPopup2 = document.getElementById('bigPopup2');
+    const bigPopup3 = document.getElementById('bigPopup3');
+    const bigPopup4 = document.getElementById('bigPopup4');
+    const bigPopups = [bigPopup1, bigPopup2, bigPopup3, bigPopup4];
+
+    // ========== 核心新增：定义特效类列表 ==========
+    const popupEffects = [
+      'popup-effect-float',   // 上下浮动
+      'popup-effect-flicker', // 轻微闪烁
+      'popup-effect-scale',   // 轻微缩放
+      'popup-effect-swing'    // 左右微摆
+    ];
+
+    // 核心：页面加载时，给每个弹窗随机分配背景样式+文字样式+动态z-index+随机特效
+    window.addEventListener('DOMContentLoaded', () => {
+      // 背景样式类列表（原有）
+      const popupStyles = ['style1', 'style2', 'style3', 'style4', 'style5', 'style6'];
+      // 文字样式类列表（和CSS对应）
+      const textStyles = ['text-style1', 'text-style2', 'text-style3', 'text-style4', 'text-style5', 'text-style6'];
+      
+      // 第一步：收集所有弹窗的delay值，找到最大值（用于计算z-index）
+      let maxDelay = 0;
+      popups.forEach(popup => {
+        const currentDelay = parseFloat(popup.dataset.delay);
+        if (currentDelay > maxDelay) {
+          maxDelay = currentDelay;
+        }
+      });
+
+      // 第二步：遍历每个普通弹窗，分配样式+z-index+随机特效
+      popups.forEach(popup => {
+        // 1. 随机分配背景样式和文字样式（原有功能）
+        const randomStyleIdx = Math.floor(Math.random() * popupStyles.length);
+        const randomTextIdx = Math.floor(Math.random() * textStyles.length);
+        popup.classList.add(popupStyles[randomStyleIdx]);
+        popup.classList.add(textStyles[randomTextIdx]);
+
+        // 2. 动态设置z-index：delay越小（弹出越早），z-index越高，避免被后弹出的覆盖
+        const currentDelay = parseFloat(popup.dataset.delay);
+        const popupZIndex = 20 + (maxDelay - currentDelay);
+        popup.style.zIndex = popupZIndex;
+
+        // 3. 核心新增：随机分配一个特效类
+        const randomEffectIdx = Math.floor(Math.random() * popupEffects.length);
+        popup.classList.add(popupEffects[randomEffectIdx]);
+      });
+    });
+
+    // 1. 启动页 → 解锁页
+    startBtn.addEventListener('click', () => {
+      startPage.style.display = 'none';
+      unlockPage.style.display = 'flex';
+    });
+
+    // 2. 滑动解锁交互
+    let isDragging = false;
+    let trackWidth = unlockTrack.offsetWidth;
+    let sliderWidth = unlockSlider.offsetWidth;
+
+    // 鼠标/触摸开始
+    unlockSlider.addEventListener('mousedown', startDrag);
+    unlockSlider.addEventListener('touchstart', startDrag);
+    // 鼠标/触摸移动
+    document.addEventListener('mousemove', dragMove);
+    document.addEventListener('touchmove', dragMove);
+    // 鼠标/触摸结束
+    document.addEventListener('mouseup', endDrag);
+    document.addEventListener('touchend', endDrag);
+
+    function startDrag(e) {
+      isDragging = true;
+      e.preventDefault();
+    }
+
+    function dragMove(e) {
+      if (!isDragging) return;
+      // 获取鼠标/触摸位置
+      let clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+      let trackLeft = unlockTrack.getBoundingClientRect().left;
+      let moveX = clientX - trackLeft;
+      
+      // 限制滑块范围
+      moveX = Math.max(0, Math.min(moveX, trackWidth - sliderWidth));
+      unlockSlider.style.left = `${moveX}px`;
+    }
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      // 判断是否解锁成功（滑块超过轨道80%）
+      if (parseInt(unlockSlider.style.left) >= trackWidth * 0.8) {
+        // 解锁成功：进入弹窗页
+        unlockPage.style.display = 'none';
+        popupPage.style.display = 'block';
+        // 播放背景音乐
+        bgMusic.play().catch(() => {
+          popupPage.addEventListener('click', () => bgMusic.play(), { once: true });
+        });
+        // 启动弹窗循环（含大弹窗逻辑）
+        startFullPopupLoop();
+      } else {
+        // 解锁失败：滑块平滑复位
+        unlockSlider.style.left = '0';
+      }
+    }
+
+    // 弹窗配置
+    const popupConfig = {
+      stayTime: 9000, // 普通弹窗显示时长（毫秒）
+      loopInterval: 500, // 普通弹窗一轮结束后间隔（毫秒）
+      bigPopupInterval: 5000, // 大弹窗依次弹出的间隔（毫秒）
+      bigPopupStayTime: 10000 // 4个大弹窗全部显示后停留时长（毫秒）
+    };
+
+    // 碰撞检测函数（判断两个弹窗是否重叠）
+    function isOverlap(rect1, rect2) {
+      // rect结构：{ left, top, width, height, right: left+width, bottom: top+height }
+      return !(
+        rect1.right < rect2.left ||
+        rect1.left > rect2.right ||
+        rect1.bottom < rect2.top ||
+        rect1.top > rect2.bottom
+      );
+    }
+
+    // 生成4个大弹窗不重叠的随机位置
+    function setBigPopupRandomPositions() {
+      // 1. 获取可视区域尺寸（排除滚动条，确保弹窗完整显示）
+      const windowWidth = window.innerWidth;
+      const windowHeight = window.innerHeight;
+      // 2. 存储已生成位置的弹窗信息（用于碰撞检测）
+      const positionedPopups = [];
+
+      // 3. 遍历每个大弹窗，生成不重叠的随机位置
+      bigPopups.forEach(bigPopup => {
+        // 获取当前大弹窗的宽高（先临时显示容器，避免获取到0）
+        const prevDisplay = bigPopupContainer.style.display;
+        bigPopupContainer.style.display = 'block';
+        const popupWidth = bigPopup.offsetWidth;
+        const popupHeight = bigPopup.offsetHeight;
+        bigPopupContainer.style.display = prevDisplay;
+
+        let newPosition = null;
+        // 循环生成位置，直到找到不重叠的位置（最多尝试100次，防止死循环）
+        for (let i = 0; i < 100; i++) {
+          // 计算随机left和top（确保弹窗不超出可视区域）
+          const left = Math.floor(Math.random() * (windowWidth - popupWidth));
+          const top = Math.floor(Math.random() * (windowHeight - popupHeight));
+          // 构造当前弹窗的矩形信息
+          const currentRect = {
+            left: left,
+            top: top,
+            width: popupWidth,
+            height: popupHeight,
+            right: left + popupWidth,
+            bottom: top + popupHeight
+          };
+
+          // 检查是否与已定位的弹窗重叠
+          let isConflict = false;
+          for (const posPopup of positionedPopups) {
+            if (isOverlap(currentRect, posPopup.rect)) {
+              isConflict = true;
+              break;
+            }
+          }
+
+          // 无重叠，确定当前位置
+          if (!isConflict) {
+            newPosition = { left, top };
+            positionedPopups.push({
+              elem: bigPopup,
+              rect: currentRect
+            });
+            break;
+          }
+        }
+
+        // 若未找到合适位置（极少情况），使用默认位置兜底
+        if (!newPosition) {
+          newPosition = {
+            left: Math.floor(Math.random() * (windowWidth - popupWidth)),
+            top: Math.floor(Math.random() * (windowHeight - popupHeight))
+          };
+        }
+
+        // 设置大弹窗的随机位置
+        bigPopup.style.left = `${newPosition.left}px`;
+        bigPopup.style.top = `${newPosition.top}px`;
+        // 重置transform，避免影响位置
+        bigPopup.style.transform = 'none';
+
+        // ========== 核心新增：给大弹窗随机分配特效类 ==========
+        const randomEffectIdx = Math.floor(Math.random() * popupEffects.length);
+        bigPopup.classList.add(popupEffects[randomEffectIdx]);
+      });
+    }
+
+    // 获取普通弹窗一轮的总时长
+    function getNormalPopupTotalTime() {
+      let maxDelay = 0;
+      popups.forEach(popup => {
+        maxDelay = Math.max(maxDelay, parseFloat(popup.dataset.delay));
+      });
+      return (maxDelay * 1000) + popupConfig.stayTime + popupConfig.loopInterval;
+    }
+
+    // 普通弹窗一轮显示隐藏逻辑
+    function runNormalPopupLoop() {
+      return new Promise((resolve) => {
+        // 显示普通弹窗
+        popups.forEach(popup => {
+          const delay = parseFloat(popup.dataset.delay) * 1000;
+          setTimeout(() => popup.classList.add('show'), delay);
+        });
+
+        // 隐藏普通弹窗
+        popups.forEach(popup => {
+          const delay = parseFloat(popup.dataset.delay) * 1000 + popupConfig.stayTime;
+          setTimeout(() => popup.classList.remove('show'), delay);
+        });
+
+        // 普通弹窗一轮结束后resolve
+        setTimeout(resolve, getNormalPopupTotalTime());
+      });
+    }
+
+    // 大弹窗依次显示+隐藏逻辑（先设置随机位置，再弹出）
+    function runBigPopupLoop() {
+      return new Promise((resolve) => {
+        // 第一步：先给4个大弹窗生成不重叠的随机位置 + 分配随机特效
+        setBigPopupRandomPositions();
+
+        // 第二步：显示大弹窗容器
+        bigPopupContainer.style.display = 'block';
+
+        // 第三步：依次弹出4个大弹窗（间隔popupConfig.bigPopupInterval）
+        bigPopups.forEach((bigPopup, index) => {
+          setTimeout(() => {
+            bigPopup.classList.add('big-show');
+          }, index * popupConfig.bigPopupInterval);
+        });
+
+        // 第四步：4个大弹窗全部显示完成 + 停留10秒后，隐藏所有大弹窗
+        const bigPopupAllShowTime = (bigPopups.length - 1) * popupConfig.bigPopupInterval;
+        const bigPopupTotalTime = bigPopupAllShowTime + popupConfig.bigPopupStayTime;
+
+        setTimeout(() => {
+          // 依次隐藏4个大弹窗
+          bigPopups.forEach((bigPopup, index) => {
+            setTimeout(() => {
+              bigPopup.classList.remove('big-show');
+            }, index * popupConfig.bigPopupInterval);
+          });
+
+          // 所有大弹窗隐藏后，隐藏容器并resolve
+          setTimeout(() => {
+            bigPopupContainer.style.display = 'none';
+            resolve();
+          }, (bigPopups.length - 1) * popupConfig.bigPopupInterval);
+        }, bigPopupTotalTime);
+      });
+    }
+
+    // 完整循环：普通弹窗一轮 → 大弹窗一轮 → 重复
+    async function startFullPopupLoop() {
+      while (true) {
+        await runNormalPopupLoop();
+        await runBigPopupLoop();
+      }
+    }
+
+    // 4. 弹窗关闭（点击任意弹窗）
+    [...popups, ...bigPopups].forEach(popup => {
+      popup.addEventListener('click', () => {
+        popup.style.display = 'none';
+        // 若为大弹窗，关闭所有大弹窗
+        if (bigPopups.includes(popup)) {
+          bigPopups.forEach(bp => bp.style.display = 'none');
+          bigPopupContainer.style.display = 'none';
+        }
+      });
+    });
+
+    // 5. Esc键关闭所有弹窗
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        // 重置普通弹窗
+        popups.forEach(popup => {
+          popup.classList.remove('show');
+          popup.style.display = 'block';
+        });
+        // 重置大弹窗
+        bigPopups.forEach(bigPopup => {
+          bigPopup.classList.remove('big-show');
+          bigPopup.style.display = 'block';
+        });
+        bigPopupContainer.style.display = 'none';
+      }
+    });
+  </script>
+</body>
+</html>
